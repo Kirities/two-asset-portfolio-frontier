@@ -1,0 +1,17 @@
+{
+  "source": "Supplied Portfolio Management report, Appendix A.5.2. Full-precision means, sample variances and covariance from the numerical comparison table.",
+  "window": "Monthly price labels 2021-09 to 2026-09; 60 simple returns",
+  "moments": {
+    "mean_jci": 0.018328444022681,
+    "mean_jnj": 0.011879631926469,
+    "var_jci": 0.007630918859328,
+    "var_jnj": 0.002606963696983,
+    "covariance": 0.001396893766378
+  },
+  "reference_outputs": {
+    "minimum_variance_jci_weight": 0.162554336930903,
+    "tangency_jci_weight": 0.374749053733895,
+    "tangency_sharpe": 0.213914158821072,
+    "annual_yield": 0.037690163934426
+  }
+}

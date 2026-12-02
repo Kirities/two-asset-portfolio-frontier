@@ -1,0 +1,58 @@
+{
+  "equity_input": "reported_moments",
+  "monthly_return_count": 60,
+  "annual_mean_GS1M": 0.03769016393442623,
+  "monthly_cash_proxy": 0.0030878615585578375,
+  "correlation": 0.3131896992425616,
+  "relative_mvp_vol_reduction_vs_jnj": 0.03846610651438509,
+  "tangency_minus_equal_weight_sharpe": 0.0033927570745824753,
+  "standard_error_of_mean_spread_iid": 0.011138592837184746,
+  "max_abs_monthly_grid_return_rounding_difference": 4.4402268099819064e-07,
+  "portfolios": [
+    {
+      "portfolio": "JNJ",
+      "weight_jci": 0.0,
+      "weight_jnj": 1.0,
+      "monthly_return": 0.011879631926469,
+      "monthly_variance": 0.002606963696983,
+      "monthly_volatility": 0.05105843414151084,
+      "monthly_sharpe": 0.17219036415304786
+    },
+    {
+      "portfolio": "Minimum variance",
+      "weight_jci": 0.16255433693095434,
+      "weight_jnj": 0.8374456630690457,
+      "monthly_return": 0.01292791430076106,
+      "monthly_variance": 0.0024102615817734184,
+      "monthly_volatility": 0.04909441497536576,
+      "monthly_sharpe": 0.2004312047946939
+    },
+    {
+      "portfolio": "Tangency",
+      "weight_jci": 0.37474905373392303,
+      "weight_jnj": 0.6252509462660769,
+      "monthly_return": 0.014296318157232323,
+      "monthly_variance": 0.002745443854675016,
+      "monthly_volatility": 0.052396983259296676,
+      "monthly_sharpe": 0.21391415882107667
+    },
+    {
+      "portfolio": "Equal weight",
+      "weight_jci": 0.5,
+      "weight_jnj": 0.5,
+      "monthly_return": 0.015104037974575,
+      "monthly_variance": 0.0032579175222667497,
+      "monthly_volatility": 0.057078170277845716,
+      "monthly_sharpe": 0.2105214017464942
+    },
+    {
+      "portfolio": "JCI",
+      "weight_jci": 1.0,
+      "weight_jnj": 0.0,
+      "monthly_return": 0.018328444022681,
+      "monthly_variance": 0.007630918859328,
+      "monthly_volatility": 0.08735513069836254,
+      "monthly_sharpe": 0.17446694134943175
+    }
+  ]
+}

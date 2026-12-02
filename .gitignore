@@ -1,0 +1,6 @@
+.inputs/
+local-run/
+.venv/
+__pycache__/
+*.docx
+*.xlsx
