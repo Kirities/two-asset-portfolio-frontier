@@ -1,8 +1,10 @@
-# Diversification and Weight Sensitivity in a Two-Stock Portfolio
+# The narrow advantage of optimal weights over a 50/50 portfolio
 
-[简体中文](README.zh-CN.md) · [Research report](docs/report.md)
+*Mean–variance optimisation and Sharpe ratio sensitivity for JCI and JNJ*
 
-Reducing the weight of Johnson Controls International (JCI) from 50% to 37.47% and placing the balance in Johnson & Johnson (JNJ) raises the monthly Sharpe ratio only slightly, from 0.2105 to 0.2139. Minimizing volatility calls for a smaller JCI allocation of 16.26%. Both estimates use reported statistics for 60 monthly returns and assume long-only positions.
+[简体中文](README.zh-CN.md) · [Research report](docs/report.md) · [Python analysis](analyze.py)
+
+Moving **12.53 percentage points** of a 50/50 portfolio from Johnson Controls International (JCI) to Johnson & Johnson (JNJ) raises the monthly Sharpe ratio by just **0.0034**, from 0.2105 to 0.2139. The Sharpe-maximising portfolio holds 37.47% in JCI, more than twice the minimum-variance weight of 16.26%. Both long-only solutions use summary statistics for 60 monthly returns.
 
 | Portfolio | JCI weight | Mean monthly return | Monthly volatility | Monthly Sharpe |
 |---|---:|---:|---:|---:|
