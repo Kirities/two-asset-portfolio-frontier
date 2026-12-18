@@ -18,11 +18,16 @@ Compared with JNJ alone, the minimum-variance portfolio reduces monthly volatili
 
 ![Long-only JCI–JNJ frontier with the cash proxy, minimum-variance point, tangency point, and borrowing extension](figures/frontier.png)
 
+### A fixed allocation under return uncertainty
+
+Allow the monthly return spread to move by one standard error in either direction. A **39.51% JCI** allocation cuts worst-case Sharpe regret by **8.83%** relative to the baseline optimum. [Model](regret.py) · [Scenario results](results/regret.csv) · [Figure](figures/regret.png)
+
 ## Reproduce the study
 
 ```sh
 python -m pip install -r requirements.txt
 python analyze.py
+python -m unittest -v
 ```
 
 Use `python analyze.py --no-figures` to regenerate the tables using the Python standard library. The baseline uses [reported equity moments](data/reported_moments.json) and the [61 monthly GS1M observations](data/gs1m.csv). The [research report](docs/report.md) describes the data boundary and how to supply a local adjusted-price file.

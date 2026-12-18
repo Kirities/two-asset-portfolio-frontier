@@ -15,7 +15,7 @@ GRID = "#e2e8ed"
 
 
 def save(fig, path):
-    fig.savefig(path, dpi=200, facecolor="white", metadata={"Software": "Matplotlib 3.10.8"})
+    fig.savefig(path, dpi=200, facecolor="white", metadata={"Software": f"Matplotlib {matplotlib.__version__}"})
     plt.close(fig)
 
 
@@ -109,3 +109,30 @@ def render(directory, moments, w_mvp, risk_free, annual_rate, portfolios, fronti
         axes[0].set_ylabel("JCI weight in risky sleeve")
         axes[0].legend(loc="upper left", frameon=False, fontsize=8)
         save(fig, directory / "sensitivity.png")
+
+
+def plot_regret(directory, rows):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 5))
+    fig.subplots_adjust(left=.08, right=.97, top=.72, bottom=.22, wspace=.27)
+    fig.text(.08, .91, "How much does a misspecified return spread cost?", color=INK,
+             fontsize=17, weight="bold")
+    fig.text(.08, .83, "Fixed JCI–JNJ allocations   /   Monthly Sharpe loss relative to the best mix for each spread",
+             color=NAVY, fontsize=11)
+    for label, color, line in (("Equal", AMBER, ":"), ("Baseline", NAVY, "--"), ("Minimax", TEAL, "-")):
+        series = [r for r in rows if r["strategy"] == label]
+        x = [r["radius_se"] for r in series]
+        for ax, field in ((a, "weight_jci"), (b, "worst_regret")):
+            ax.plot(x, [r[field] for r in series], label=label, color=color, ls=line, lw=2.4)
+    a.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    for ax, title in ((a, "A    Share invested in JCI"), (b, "B    Worst-case Sharpe loss")):
+        ax.set_title(title, loc="left", weight="bold", color=INK, pad=12)
+        ax.grid(axis="y", color=GRID)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, pad=6, colors=NAVY)
+        ax.set_xlim(0, 2)
+        ax.set_xticks([0, .5, 1, 1.5, 2])
+        ax.axvline(1, color=GRAY, lw=.8, ls=":")
+        ax.set_xlabel("Spread error bound (standard errors)", color=NAVY, labelpad=8)
+    b.set_ylim(bottom=0)
+    fig.legend(*a.get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False)
+    save(fig, directory / "regret.png")

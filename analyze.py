@@ -1,6 +1,7 @@
 """Reproduce the JCI–JNJ frontier and its sensitivity to model inputs."""
 
 import argparse
+from regret import sweep
 import csv
 import json
 from dataclasses import dataclass, replace
@@ -177,6 +178,7 @@ def main():
                 "equal_weight_sharpe": sharpes[2], "baseline_weight_sharpe_gap": sharpes[0] - sharpes[1],
             })
 
+    regrets = sweep(moments, risk_free, 60)
     summary = {
         "equity_input": "reported_moments" if args.prices is None else "local_adjusted_monthly_prices",
         "monthly_return_count": 60, "annual_mean_GS1M": annual_rate,
@@ -191,14 +193,15 @@ def main():
     results = output / "results"
     results.mkdir(parents=True, exist_ok=True)
     for filename, rows in (
-        ("frontier.csv", frontier), ("portfolio_summary.csv", portfolios), ("weight_grid.csv", rounding),
+        ("regret.csv", regrets), ("frontier.csv", frontier), ("portfolio_summary.csv", portfolios), ("weight_grid.csv", rounding),
         ("cash_allocation.csv", cash_allocation), ("sensitivity.csv", sensitivity),
     ):
         write_csv(results / filename, rows)
     (results / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     if not args.no_figures:
-        from figures_plot import render
+        from figures_plot import render, plot_regret
         render(output / "figures", moments, w_mvp, risk_free, annual_rate, portfolios, frontier, sensitivity)
+        plot_regret(output / "figures", regrets)
 
 
 if __name__ == "__main__":

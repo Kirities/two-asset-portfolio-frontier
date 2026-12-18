@@ -1,10 +1,10 @@
-# Diversification and Weight Sensitivity in a Two-Stock Portfolio
+# Portfolio choice under return uncertainty: Sharpe efficiency and minimax regret
 
 [简体中文](report.zh-CN.md) · [Project overview](../README.md)
 
 ## Abstract
 
-This report examines the risk reduction from combining Johnson Controls International (JCI) and Johnson & Johnson (JNJ), and the value of estimating an exact allocation. The baseline uses reported equity moments for 60 monthly returns and a cash proxy independently rebuilt from 61 one-month Treasury constant-maturity yields. The minimum-variance allocation reduces volatility by 3.85% relative to the less volatile stock, JNJ. The maximum-Sharpe allocation assigns 37.47% to JCI and improves the monthly Sharpe ratio by 0.0034 relative to equal weighting. Scenario analysis attributes most of the observed variation in the tangency weight across the tested ranges to the assumed equity return spread.
+How much precision does a two-stock allocation need? For Johnson Controls International and Johnson & Johnson, the maximum-Sharpe portfolio gains only 0.0034 in monthly Sharpe over equal weighting. Yet the cost of missing the optimal weight depends sharply on the direction of the return error. A minimax analysis based on 60 monthly returns places 39.51% in JCI when the spread may vary by one standard error. This reduces the largest Sharpe shortfall by 8.83% relative to the baseline optimum, at a cost of 0.00010 in baseline Sharpe.
 
 ## 1. Study design and inputs
 
@@ -68,7 +68,35 @@ Changing the return spread moves the tangency weight across both long-only bound
 
 Rounding the equity means to six decimal places before portfolio aggregation changes the largest return entry in the 10-percentage-point grid by $4.44\times10^{-7}$ in decimal return units. The code separately checks the published minimum-variance weight, tangency weight, tangency Sharpe and mean yield against the source report's numerical comparison, using an absolute tolerance of $10^{-12}$. This verifies the reported-moment calculation at the precision of the archived inputs. [Weight grid](../results/weight_grid.csv) · [Analysis code](../analyze.py)
 
-## 5. Interpretation and reproduction
+## 5. Choosing weights before the spread is known
+
+An investor must choose a weight before learning which of the return assumptions was right. Define regret as the monthly Sharpe ratio sacrificed by using one fixed weight instead of the best long-only mix for the realised spread assumption. A loss of 0.01 here is a difference in ratios, not a 1% investment loss.
+
+Write $m$ for the midpoint of the two monthly means and $s$ for the JCI minus JNJ spread. Holding the covariance matrix and cash rate fixed gives
+
+$$
+S(w,s)=\frac{m-r_f+(w-1/2)s}{\sigma(w)},\qquad
+R(w,s)=\max_{0\le u\le1} S(u,s)-S(w,s).
+$$
+
+For any fixed weight, Sharpe is affine in the spread. The upper envelope over feasible portfolios is convex, so subtracting a fixed portfolio’s line leaves a convex regret function. Its maximum on a bounded interval occurs at one of the two endpoints. The [solver](../regret.py) therefore needs only two conditional optimisations for each radius. It compares the long-only boundaries, the endpoint optima and the weight at which the two losses coincide. Let $A,B$ denote the JCI and JNJ variances and $C$ their covariance. For positive radius the derivative of low minus high regret has the sign of $(1-w)(B+C)+w(A+C)$. The reported positive covariance permits at most one crossing. With sufficiently negative covariance in a local price series, the derivative can change sign. The solver splits at that turning point and bisects each monotone interval separately.
+
+### 5.1 The cost of protecting against estimation error
+
+A one-standard-error radius of 111.39 basis points around the estimated monthly spread of 64.48 basis points gives endpoints near −46.91 and +175.87 basis points. The corresponding optimal JCI allocations are **5.09% and 100%**. The uncertainty set uses the independent-month scale from Section 4. Its width is a stress parameter, with the midpoint return and covariance held fixed throughout.
+
+| Fixed allocation | JCI weight | Baseline Sharpe | Loss at low spread | Loss at high spread | Worst loss |
+|---|---:|---:|---:|---:|---:|
+| Minimax regret | 39.51% | 0.21381 | 0.04644 | 0.04644 | 0.04644 |
+| Baseline tangency | 37.47% | 0.21391 | 0.04173 | 0.05093 | 0.05093 |
+| Equal weight | 50.00% | 0.21052 | 0.07175 | 0.02770 | 0.07175 |
+| Minimum variance | 16.26% | 0.20043 | 0.00528 | 0.11435 | 0.11435 |
+
+![JCI weight and worst Sharpe loss over 81 spread-error radii. The minimax weight stays near 40 percent beyond one standard error.](../figures/regret.png)
+
+**Figure 3.** At the one-standard-error mark, shifting 2.04 percentage points towards JCI sacrifices 0.00010 of baseline Sharpe and reduces worst-case regret by **8.83%**. The two endpoints expose opposite weaknesses. Equal weighting suffers most when JCI disappoints. Minimum variance fares worst when its return advantage widens. The minimax solution balances the two losses, even though the optimal portfolio at either extreme looks very different. [All 324 comparisons](../results/regret.csv) · [Independent grid checks](../test_regret.py)
+
+## 6. Interpretation and reproduction
 
 Moving from equal weights to the tangency portfolio gives up 8.08 basis points of mean monthly return while reducing monthly volatility by about 0.47 percentage points. Volatility falls proportionately more than excess return, so the Sharpe ratio rises slightly. The allocation depends heavily on the assumed spread. Holding the midpoint fixed and reducing JCI’s monthly return advantage from 64.48 basis points to zero brings its tangency weight from 37.47% down to 16.26%. The calculations assume monthly rebalancing and exclude taxes, trading costs and borrowing spreads above the Treasury yield.
 

@@ -18,11 +18,16 @@
 
 ![JCI–JNJ 仅做多前沿，标出现金代理、最小方差点、切点及借款延伸段](figures/frontier.png)
 
+### 收益不确定时的固定配置
+
+允许月收益差向任一方向偏离一个标准误时，将 **39.51%** 配置给 JCI，可使最大夏普比率损失比基准切点组合降低 **8.83%**。[模型](regret.py) · [情景结果](results/regret.csv) · [图表](figures/regret.png)
+
 ## 复现研究
 
 ```sh
 python -m pip install -r requirements.txt
 python analyze.py
+python -m unittest -v
 ```
 
 运行 `python analyze.py --no-figures` 可仅用 Python 标准库重建结果表。基准分析采用[原报告中的股票收益统计量](data/reported_moments.json)和 [61 期 GS1M 月度观测值](data/gs1m.csv)。[研究报告](docs/report.zh-CN.md)说明了数据范围和本地复权价格文件的使用方法。
