@@ -10,9 +10,27 @@
 
 两家上市公司的业务敞口不同。江森自控提供楼宇技术和相关服务，强生的报告分部包括创新制药和医疗科技。本研究以样本收益相关系数 0.3132 描述两股的共同波动。 [江森自控 10-K](https://www.sec.gov/Archives/edgar/data/833444/000083344425000097/jci-20250930.htm) · [强生 10-K](https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm)
 
-原报告将股票数据来源列为 Yahoo Finance，价格标签覆盖 2021 年 9 月至 2026 年 9 月，共 61 期月度复权收盘价，对应 60 期简单收益。原报告的数值核对附录给出了两股的均值、样本方差及协方差。本研究以这五个统计量重建组合。仓库收录这些统计量及下载的国债利率序列。另有可选的价格输入模式，可从月度复权收盘价开始复算股票统计量。 [股票统计量](../data/reported_moments.json) · [JCI 历史行情](https://finance.yahoo.com/quote/JCI/history/) · [JNJ 历史行情](https://finance.yahoo.com/quote/JNJ/history/)
+基准计算采用原研究附录 A.5.2 所列的五项月收益统计量，原表注明来源为 Yahoo Finance。复核时另取 2021 年 9 月至 2026 年 9 月每月最后一个交易日的复权收盘价，构造 60 对简单收益率。重算结果与原表的五项统计量均略有差异，配置权重的最大变化出现在最小方差组合，仅为 0.0121 个百分点。 [股票统计量](../data/reported_moments.json) · [JCI 历史行情](https://finance.yahoo.com/quote/JCI/history/) · [JNJ 历史行情](https://finance.yahoo.com/quote/JNJ/history/)
 
-现金利率代理采用与 61 个价格标签对应的 GS1M 月度观测均值。FRED 的 GS1M 是按营业日收益率取月均值、按投资收益口径以年化百分比报价的一个月期国债恒定期限收益率。样本年化均值为 3.769016%，按有效利率公式 $r_f=(1+0.037690163934426)^{1/12}-1$ 转换为月度 0.308786%。这一固定的全样本利率用于回顾性比较资本配置线。 [FRED 序列与元数据](https://fred.stlouisfed.org/series/GS1M) · [下载的收益率数据](../data/gs1m.csv)
+现金利率代理采用与 61 个价格标签对应的 GS1M 月度观测均值。FRED 的 GS1M 是按营业日收益率取月均值、按投资收益口径以年化百分比报价的一个月期国债恒定期限收益率。样本年化均值为 3.769016%，按有效利率公式 $r_f=(1+0.037690163934426)^{1/12}-1$ 转换为月度 0.308786%。这一固定的全样本利率用于回顾性比较资本配置线。 [FRED 序列与元数据](https://fred.stlouisfed.org/series/GS1M) · [下载的收益率数据](../data/gs1m.csv) 对[美联储 H.15 日值](https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78&lastobs=&from=&to=&filetype=csv&label=include&layout=seriescolumn)逐月取平均，再四舍五入到 0.01 个百分点，61 个月的结果均与 GS1M 相同。上述复利折算是模型采用的计息约定。
+
+### 1.1 从原始序列重算模型输入
+
+| 指标 | 附录数据 | 月末价格重算 |
+|---|---:|---:|
+| 相关系数 | 0.313190 | 0.313368 |
+| 最小方差组合 JCI 权重 | 16.2554% | 16.2433% |
+| 切点组合 JCI 权重 | 37.4749% | 37.4734% |
+| 最高月度夏普比率 | 0.213914 | 0.213900 |
+| 最小最大后悔值组合 JCI 权重 | 39.5121% | 39.5107% |
+
+2026 年 12 月 19 日的复核使用 1,269 个美国国债收益率日值。股价以美元计，复权收盘价已反映分红。原附录保留了汇总统计量，缺少当时下载的逐日行情快照，无法将细微差异归因于某次具体修订。[完整比较表](../results/source-comparison.csv)
+
+复核时，将上面的 H.15 数据保存为 `h15.csv`，将两份日行情分别保存为 [`jci.json`](https://query1.finance.yahoo.com/v8/finance/chart/JCI?period1=1630454400&period2=1790812800&interval=1d&events=div%2Csplits) · [`jnj.json`](https://query1.finance.yahoo.com/v8/finance/chart/JNJ?period1=1630454400&period2=1790812800&interval=1d&events=div%2Csplits)
+
+```sh
+python verify_sources.py --h15 h15.csv --jci jci.json --jnj jnj.json --output comparison.csv
+```
 
 ## 2. 组合构建
 
@@ -70,7 +88,7 @@ $$
 
 ## 5. 在收益差尚未确定时选择权重
 
-投资者必须先确定权重，之后才知道哪种收益假设更接近实际。这里将固定组合相对于给定收益差下最优多头组合损失的月度夏普比率称为后悔值。后悔值为 0.01 表示两个夏普比率相差 0.01。
+投资者必须先确定权重，之后才知道哪种收益假设更接近实际。这里将固定组合相对于给定收益差下最优多头组合损失的月度夏普比率称为后悔值。后悔值为 0.01 表示两个夏普比率相差 0.01。 这里将 [Savage 的最小最大后悔准则](https://doi.org/10.1080/01621459.1951.10500768)应用于夏普比率损失。
 
 设两股月均收益率的中点为 $m$，JCI 减去 JNJ 的收益差为 $s$。固定协方差矩阵和现金利率，则夏普比率和后悔值分别为
 
@@ -101,3 +119,12 @@ $$
 从等权配置调整到切点组合，月均收益率下降 8.08 个基点，月度波动率下降约 0.47 个百分点。波动率降幅较大，因此夏普比率略有上升。若保持两股预期收益率的平均值不变，将 JCI 相对 JNJ 的月收益优势从 64.48 个基点缩小至零，切点组合的 JCI 权重就从 37.47% 降至 16.26%。这一变化说明，权重估计对收益差的假设相当敏感。计算假定每月再平衡，未计入交易成本、税费和超出国债收益率的融资利差。
 
 安装[绘图依赖](../requirements.txt)后运行 `python analyze.py`。若有本地价格文件，可用 `python analyze.py --prices PATH --no-figures` 从价格重算。文件使用 `date,jci,jnj` 三列，按 2021 年 9 月至 2026 年 9 月升序排列，每月一行，两股统一使用同一种月度复权收盘价口径。脚本在计算收益前验证月份及价格，并默认将价格输入模式的结果写入 `local-run/`。
+
+
+## 参考文献
+
+- Markowitz, H. (1952). [Portfolio selection](https://doi.org/10.1111/j.1540-6261.1952.tb01525.x). *Journal of Finance*, 7(1), 77–91.
+- Tobin, J. (1958). [Liquidity preference as behavior towards risk](https://doi.org/10.2307/2296205). *Review of Economic Studies*, 25(2), 65–86.
+- Sharpe, W. F. (1964). [Capital asset prices: A theory of market equilibrium under conditions of risk](https://doi.org/10.1111/j.1540-6261.1964.tb02865.x). *Journal of Finance*, 19(3), 425–442.
+- Sharpe, W. F. (1966). [Mutual fund performance](https://doi.org/10.1086/294846). *Journal of Business*, 39(1, Part 2), 119–138.
+- Savage, L. J. (1951). [The theory of statistical decision](https://doi.org/10.1080/01621459.1951.10500768). *Journal of the American Statistical Association*, 46(253), 55–67.

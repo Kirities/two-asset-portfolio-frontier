@@ -36,3 +36,4 @@ Use `python analyze.py --no-figures` to regenerate the tables using the Python s
 - [Efficient-frontier coordinates](results/frontier.csv) and [cash allocations](results/cash_allocation.csv)
 - [Sensitivity figure](figures/sensitivity.png) and [scenario grid](results/sensitivity.csv)
 - [Ten-percentage-point grid and rounding check](results/weight_grid.csv)
+- [Source comparison](results/source-comparison.csv) · [Reconstruction code](verify_sources.py) · [Data and literature](docs/report.md)

@@ -10,9 +10,27 @@ How much precision does a two-stock allocation need? For Johnson Controls Intern
 
 The two listings represent businesses with distinct operating exposures. JCI provides building technologies and related services. JNJ reports Innovative Medicine and MedTech segments. Their measured return correlation of 0.3132 is the relevant input for diversification in this pair. [JCI Form 10-K](https://www.sec.gov/Archives/edgar/data/833444/000083344425000097/jci-20250930.htm) · [JNJ Form 10-K](https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm)
 
-The source report attributes its equity data to Yahoo Finance and describes 61 monthly adjusted-close price labels from September 2021 through September 2026, yielding 60 simple returns. The supplied material includes the means, sample variances and covariance in its numerical comparison appendix. These five values are the equity inputs for this reconstruction. The publishable inputs consist of those moments and the downloaded Treasury series. The equity calculations start at the moment estimates. The optional price-input path starts one step earlier and computes the moments from monthly adjusted closes. [Archived equity inputs](../data/reported_moments.json) · [JCI history](https://finance.yahoo.com/quote/JCI/history/) · [JNJ history](https://finance.yahoo.com/quote/JNJ/history/)
+The baseline uses five monthly return moments from Appendix A.5.2 of the original numerical study. Its stated source is Yahoo Finance. A second calculation takes the last adjusted close in each calendar month from September 2021 through September 2026 and forms 60 paired simple returns. The two reconstructions differ slightly in all five moments. The largest change in an allocation is 0.0121 percentage points for the minimum-variance weight. [Archived equity inputs](../data/reported_moments.json) · [JCI history](https://finance.yahoo.com/quote/JCI/history/) · [JNJ history](https://finance.yahoo.com/quote/JNJ/history/)
 
-The cash proxy averages monthly GS1M yields over the 61 price labels. FRED reports GS1M as a monthly average of business-day yields, expressed in annual percentage terms on an investment basis. The average is 3.769016% per year. Applying the effective-rate conversion $r_f=(1+0.037690163934426)^{1/12}-1$ gives 0.308786% per month. This fixed, full-window proxy supports a retrospective comparison of allocation lines. [FRED series and metadata](https://fred.stlouisfed.org/series/GS1M) · [Downloaded yields](../data/gs1m.csv)
+The cash proxy averages monthly GS1M yields over the 61 price labels. FRED reports GS1M as a monthly average of business-day yields, expressed in annual percentage terms on an investment basis. The average is 3.769016% per year. Applying the effective-rate conversion $r_f=(1+0.037690163934426)^{1/12}-1$ gives 0.308786% per month. This fixed, full-window proxy supports a retrospective comparison of allocation lines. [FRED series and metadata](https://fred.stlouisfed.org/series/GS1M) · [Downloaded yields](../data/gs1m.csv) The [Federal Reserve H.15 daily observations](https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78&lastobs=&from=&to=&filetype=csv&label=include&layout=seriescolumn) reproduce all 61 monthly values after rounding monthly means to 0.01 percentage point. The compounding rule above is a modelling convention.
+
+### 1.1 Independent reconstruction of the inputs
+
+| Measure | Appendix | Month-end reconstruction |
+|---|---:|---:|
+| Correlation | 0.313190 | 0.313368 |
+| Minimum-variance JCI weight | 16.2554% | 16.2433% |
+| Tangency JCI weight | 37.4749% | 37.4734% |
+| Maximum monthly Sharpe | 0.213914 | 0.213900 |
+| Minimax JCI weight | 39.5121% | 39.5107% |
+
+The 19 December 2026 comparison uses 1,269 daily Treasury observations. Equity prices are in USD, with distributions reflected in adjusted closes. The archive contains the original moments but no dated raw vendor snapshot, so the small differences cannot be attributed to a particular revision. [All estimates](../results/source-comparison.csv)
+
+To repeat the comparison, save the H.15 CSV above as `h15.csv` and the daily chart responses as [`jci.json`](https://query1.finance.yahoo.com/v8/finance/chart/JCI?period1=1630454400&period2=1790812800&interval=1d&events=div%2Csplits) · [`jnj.json`](https://query1.finance.yahoo.com/v8/finance/chart/JNJ?period1=1630454400&period2=1790812800&interval=1d&events=div%2Csplits)
+
+```sh
+python verify_sources.py --h15 h15.csv --jci jci.json --jnj jnj.json --output comparison.csv
+```
 
 ## 2. Portfolio construction
 
@@ -70,7 +88,7 @@ Rounding the equity means to six decimal places before portfolio aggregation cha
 
 ## 5. Choosing weights before the spread is known
 
-An investor must choose a weight before learning which of the return assumptions was right. Define regret as the monthly Sharpe ratio sacrificed by using one fixed weight instead of the best long-only mix for the realised spread assumption. A loss of 0.01 here is a difference in ratios, not a 1% investment loss.
+An investor must choose a weight before learning which of the return assumptions was right. Define regret as the monthly Sharpe ratio sacrificed by using one fixed weight instead of the best long-only mix for the realised spread assumption. A loss of 0.01 here is a difference in ratios, not a 1% investment loss. This adapts [Savage’s minimax regret criterion](https://doi.org/10.1080/01621459.1951.10500768) to Sharpe shortfalls.
 
 Write $m$ for the midpoint of the two monthly means and $s$ for the JCI minus JNJ spread. Holding the covariance matrix and cash rate fixed gives
 
@@ -101,3 +119,12 @@ A one-standard-error radius of 111.39 basis points around the estimated monthly 
 Moving from equal weights to the tangency portfolio gives up 8.08 basis points of mean monthly return while reducing monthly volatility by about 0.47 percentage points. Volatility falls proportionately more than excess return, so the Sharpe ratio rises slightly. The allocation depends heavily on the assumed spread. Holding the midpoint fixed and reducing JCI’s monthly return advantage from 64.48 basis points to zero brings its tangency weight from 37.47% down to 16.26%. The calculations assume monthly rebalancing and exclude taxes, trading costs and borrowing spreads above the Treasury yield.
 
 Run `python analyze.py` after installing [the figure dependency](../requirements.txt). A local equity file can be supplied with `python analyze.py --prices PATH --no-figures`. Use columns `date,jci,jnj`, one row per month from September 2021 through September 2026 in ascending order, and a consistent monthly adjusted-close convention across both assets. The script places price-based outputs in `local-run/` by default and checks dates and positive prices before calculating returns.
+
+
+## References
+
+- Markowitz, H. (1952). [Portfolio selection](https://doi.org/10.1111/j.1540-6261.1952.tb01525.x). *Journal of Finance*, 7(1), 77–91.
+- Tobin, J. (1958). [Liquidity preference as behavior towards risk](https://doi.org/10.2307/2296205). *Review of Economic Studies*, 25(2), 65–86.
+- Sharpe, W. F. (1964). [Capital asset prices: A theory of market equilibrium under conditions of risk](https://doi.org/10.1111/j.1540-6261.1964.tb02865.x). *Journal of Finance*, 19(3), 425–442.
+- Sharpe, W. F. (1966). [Mutual fund performance](https://doi.org/10.1086/294846). *Journal of Business*, 39(1, Part 2), 119–138.
+- Savage, L. J. (1951). [The theory of statistical decision](https://doi.org/10.1080/01621459.1951.10500768). *Journal of the American Statistical Association*, 46(253), 55–67.

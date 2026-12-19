@@ -36,3 +36,4 @@ python -m unittest -v
 - [有效前沿坐标](results/frontier.csv)和[现金配置表](results/cash_allocation.csv)
 - [敏感性图](figures/sensitivity.png)和[情景网格](results/sensitivity.csv)
 - [每十个百分点的配置网格与舍入核对](results/weight_grid.csv)
+- [来源比对](results/source-comparison.csv) · [重算代码](verify_sources.py) · [数据与文献](docs/report.zh-CN.md)
