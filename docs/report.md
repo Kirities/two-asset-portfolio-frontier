@@ -1,10 +1,14 @@
-# Portfolio choice under return uncertainty: Sharpe efficiency and minimax regret
+# Diversification and Weight Sensitivity in a Two-Stock Portfolio
+
+*Mean–variance optimization, Sharpe ratio sensitivity and minimax regret for JCI and JNJ*
 
 [简体中文](report.zh-CN.md) · [Project overview](../README.md)
 
+**Keywords**  Efficient frontier · Sharpe ratio · Minimax regret
+
 ## Abstract
 
-How much precision does a two-stock allocation need? For Johnson Controls International and Johnson & Johnson, the maximum-Sharpe portfolio gains only 0.0034 in monthly Sharpe over equal weighting. Yet the cost of missing the optimal weight depends sharply on the direction of the return error. A minimax analysis based on 60 monthly returns places 39.51% in JCI when the spread may vary by one standard error. This reduces the largest Sharpe shortfall by 8.83% relative to the baseline optimum, at a cost of 0.00010 in baseline Sharpe.
+For Johnson Controls International and Johnson & Johnson, the maximum-Sharpe portfolio gains only 0.0034 in monthly Sharpe over equal weighting. Yet the cost of missing the optimal weight depends sharply on the direction of the return error. A minimax analysis based on 60 monthly returns places 39.51% in JCI when the spread may vary by one standard error. This reduces the largest Sharpe shortfall by 8.83% relative to the baseline optimum, at a cost of 0.00010 in baseline Sharpe.
 
 ## 1. Study design and inputs
 
@@ -113,6 +117,10 @@ A one-standard-error radius of 111.39 basis points around the estimated monthly 
 ![JCI weight and worst Sharpe loss over 81 spread-error radii. The minimax weight stays near 40 percent beyond one standard error.](../figures/regret.png)
 
 **Figure 3.** At the one-standard-error mark, shifting 2.04 percentage points towards JCI sacrifices 0.00010 of baseline Sharpe and reduces worst-case regret by **8.83%**. The two endpoints expose opposite weaknesses. Equal weighting suffers most when JCI disappoints. Minimum variance fares worst when its return advantage widens. The minimax solution balances the two losses, even though the optimal portfolio at either extreme looks very different. [All 324 comparisons](../results/regret.csv) · [Independent grid checks](../test_regret.py)
+
+### 5.2 Allocation stability and the cost of estimation error
+
+Doubling the spread uncertainty radius from one to two standard errors moves the minimax JCI weight from 39.51% to 39.48%. Yet its worst-case Sharpe shortfall rises from 0.0464 to 0.1323. At the wider radius the best portfolios at the two extremes invest entirely in opposite stocks. The fixed allocation stays close to 40% in JCI because it balances those competing losses, even as both become more costly. [Underlying estimates](../results/regret.csv)
 
 ## 6. Interpretation and reproduction
 
